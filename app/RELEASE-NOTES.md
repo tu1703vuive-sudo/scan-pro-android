@@ -1,3 +1,7 @@
+# Scan Pro V1.9.15 — Filter Cancel
+
+Thêm Hủy trong Bộ lọc → Xem lớn; khôi phục bản nháp lúc mở. Xong giữ thay đổi.
+
 # Scan Pro V1.9.13 — Mobile Zone OCR
 
 Tối ưu màn hình OCR vùng cho điện thoại: thanh vùng, zoom, chế độ kéo khung/di chuyển, cài đặt thu gọn, thanh lưu.
@@ -27,3 +31,6 @@ Sao lưu ZIP trước khi cập nhật, giữ nguyên địa chỉ/scope, ghi đ
 
 ### V1.9.12
 OCR theo 6 vùng và OCR bằng ChatGPT trong Bộ lọc. Lưu ảnh trước OCR, quay lại Bộ lọc sau nhận diện; giữ kết quả OCR khi lưu mà không đổi thông số ảnh. ChatGPT trong APK vẫn chuyển giao thủ công.
+
+## V1.9.16 — Saturation
+Thêm Bão hòa màu 0–200% trong Levels. Mặc định 100%; giữ 100% khi cần giữ màu mực gốc.

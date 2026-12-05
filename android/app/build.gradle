@@ -6,8 +6,8 @@ android {
         applicationId 'vn.scanpro.mobile'
         minSdk 24
         targetSdk 34
-        versionCode 10914
-        versionName '1.9.14'
+        versionCode 10916
+        versionName '1.9.16'
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
     sourceSets { main { assets.srcDirs = ['../../dist'] } }

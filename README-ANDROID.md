@@ -1,13 +1,13 @@
-# Scan Pro 1.9.14 – Android (gói mã nguồn để build APK)
+# Scan Pro 1.9.16 – Android (gói mã nguồn để build APK)
 
-Đây là dự án Android WebView có chứa mã nguồn Scan Pro V1.9.14. **Chưa có APK biên dịch**: môi trường tạo gói thiếu Android SDK, Gradle, không phân giải được dl.google.com. Chưa kiểm thử thiết bị Android thật.
+Đây là dự án Android WebView có chứa mã nguồn Scan Pro V1.9.16. **Chưa có APK biên dịch**: môi trường tạo gói thiếu Android SDK, Gradle, không phân giải được dl.google.com. Chưa kiểm thử thiết bị Android thật.
 
 ## Build miễn phí qua GitHub Actions
 
 1. Tạo repository mới riêng (khuyến nghị Private), ví dụ `scan-pro-android`. Không ghi đè repository PWA hiện tại.
 2. Giải nén ZIP. Upload toàn bộ nội dung thư mục vào root repo, gồm **.github/workflows/build-apk.yml**, `android/`, `app/`, `tests/`, `local/`, `package.json`, `build.mjs` và 2 script vendor. Có thể dùng GitHub Desktop (Publish repository) để tránh bỏ sót thư mục ẩn `.github`.
 3. Mở Actions → Build Scan Pro APK → Run workflow → main → Run workflow. Push lên main cũng tự chạy. Nếu GitHub hỏi cho phép workflow thì bật Actions.
-4. Chỉ khi workflow thành công: mở lần chạy → Artifacts → Scan-Pro-v1.9.14-Android. Giải nén artifact ZIP để nhận `Scan-Pro-v1.9.14-Android.apk`.
+4. Chỉ khi workflow thành công: mở lần chạy → Artifacts → Scan-Pro-v1.9.16-Android. Giải nén artifact ZIP để nhận `Scan-Pro-v1.9.16-Android.apk`.
 5. Chép APK sang điện thoại, mở để cài. Nếu cần, cho phép cài ứng dụng không rõ nguồn gốc cho ứng dụng đang mở file. Sau khi cài có thể tắt quyền này.
 
 Workflow dùng Node 22, Java 17, Gradle 8.9, Android Gradle Plugin 8.7.3, compile SDK 35, target SDK 34, min SDK 24 (Android 7+; nên dùng Android 10+ và Android System WebView cập nhật). Build debug để thử nghiệm cá nhân, không phải APK phát hành Google Play. Workflow tải model Fast/Best INT (vi/en), runtime Tesseract, pdf-lib, PDF.js và font/CMap PDF vào assets trước khi assemble; sẽ dừng nếu tài nguyên tải thất bại. Kiểm tra APK bằng apksigner. Các file tài nguyên được dùng trực tiếp/copy vào cache nội bộ khi kích hoạt, không cần tải lại nếu đóng gói đủ. Tesseract thực tế vẫn cần nghiệm thu.
@@ -38,7 +38,7 @@ APK ở `android/app/build/outputs/apk/debug/app-debug.apk`. Đừng cài các b
 - Xuất PDF/Word/Excel/ảnh/ZIP qua hộp thoại lưu file hệ thống (SAF), tối đa 300 MB mỗi lần lưu. Chia sẻ PDF có thể fallback sang lưu file. Liên kết ChatGPT mở ngoài ứng dụng.
 - Không tự gửi tài liệu tới máy chủ. ChatGPT OCR giữ chế độ chuyển giao thủ công, chưa tích hợp OAuth Plus trực tiếp vào Android. PaddleOCR thử nghiệm được tắt trong APK, ưu tiên Tesseract Fast/Best. Các tính năng AI cần Internet.
 - Dữ liệu PWA và APK có bộ nhớ riêng. Xuất bản sao lưu ZIP từ PWA rồi dùng Khôi phục ZIP trong APK. Không gỡ app hoặc xóa dữ liệu khi chưa sao lưu. Không dùng APK debug như nơi lưu duy nhất hồ sơ.
-- Xem kết quả kiểm thử phiên bản này trong docs/V1.9.14_RELEASE.md. Java/Gradle/APK và thao tác Android chưa kiểm thử. Workflow chạy lại test sau khi tải vendor.
+- Xem kết quả kiểm thử phiên bản này trong docs/V1.9.16_RELEASE.md. Java/Gradle/APK và thao tác Android chưa kiểm thử. Workflow chạy lại test sau khi tải vendor.
 
 ## V1.9.13 — OCR ngay trong Bộ lọc
 - Sau chụp, mở Bộ lọc như V1.9.11. Hai nút mới: **OCR theo 6 vùng** (Smart Scan) và **OCR bằng ChatGPT** (mặc định nguyên ảnh; tùy chọn vùng đã lưu).
@@ -56,3 +56,10 @@ APK ở `android/app/build/outputs/apk/debug/app-debug.apk`. Đừng cài các b
 ## V1.9.14 — Mobile Filter Editor
 
 Bộ lọc → Xem lớn: ảnh ở giữa, ba tab Bộ lọc / Levels / Xoay ảnh phía dưới. Levels chỉ hiển thị thanh đang chọn; Auto và Đặt lại vẫn dùng thuật toán cũ. Nút Xem ảnh ẩn bảng công cụ; nút Chỉnh ảnh mở lại. Xong giữ bản nháp, Lưu trên màn hình Bộ lọc mới ghi dữ liệu. Hỗ trợ màn hình ngang và tự căn lại viewport. Không đổi database hoặc package ID.
+
+## V1.9.15 — Hủy trong Xem lớn
+- Hủy bỏ chỉnh sửa trong lần mở Xem lớn, giữ các chỉnh sửa đã có ở Bộ lọc. Xong giữ bản nháp; Lưu mới ghi tài liệu. Escape tương đương Hủy trong chế độ chỉnh.
+- Giữ SDK Fix (Ubuntu 24.04 + setup-android).
+
+## V1.9.16 — Saturation
+Levels có Bão hòa 0–200%, mặc định 100%. 0% chuyển xám, trên 100% tăng màu. Hủy phục hồi bản nháp, Xong giữ thông số, Lưu ghi ảnh. Với Scan HD, chỉnh bão hòa chủ động thay đổi màu mực; giữ 100% nếu cần trung thực màu dấu.

@@ -1,3 +1,4 @@
+import {saturatePixel,normalizeLevels} from './levels.js';
 import {parseMultiAdvice} from './studio-engine.js';
 export const HD_METHODS=['clean','color','enhance'];
 export const HD_STRENGTH={light:.45,normal:.75,strong:1};
@@ -16,7 +17,7 @@ export function applyHD(image,recipe){const r=normalizeHD(recipe);if(!r||!r.stre
  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const i=y*w+x;if(ink[i])continue;const l=gray[i],avg=(gray[y*w+Math.max(0,x-1)]+gray[y*w+Math.min(w-1,x+1)]+gray[Math.max(0,y-1)*w+x]+gray[Math.min(h-1,y+1)*w+x])/4;const delta=Math.abs(l-avg)<3?0:clamp((l-avg)*.35*strength,-12,12);for(let c=0;c<3;c++)out[i*4+c]=clamp(out[i*4+c]+delta);}
  return {w,h,data:out};}
 // In HD mode, keep the colour of surviving ink during manual Levels as well.
-export function protectHDInk(source,target,recipe){if(!normalizeHD(recipe))return target;for(let i=0;i<source.length;i+=4){const r=source[i],g=source[i+1],b=source[i+2];if(Math.max(r,g,b)-Math.min(r,g,b)>=20)target.set(source.subarray(i,i+4),i);}return target;}
+export function protectHDInk(source,target,recipe,levels){if(!normalizeHD(recipe))return target;const factor=normalizeLevels(levels).saturation/100;for(let i=0;i<source.length;i+=4){const r=source[i],g=source[i+1],b=source[i+2];if(Math.max(r,g,b)-Math.min(r,g,b)>=20){if(factor===1)target.set(source.subarray(i,i+4),i);else {saturatePixel(target,i,r,g,b,factor);target[i+3]=source[i+3];}}}return target;}
 export function fitZoom(vw,vh,iw,ih){return Math.min(vw/iw,vh/ih,1);}
 export function clampZoom(v){return Math.max(.05,Math.min(8,v));}
 export function clampPan(x,y,scale,vw,vh,iw,ih){const mx=Math.max(0,(iw*scale-vw)/2),my=Math.max(0,(ih*scale-vh)/2);return [Math.max(-mx,Math.min(mx,x)),Math.max(-my,Math.min(my,y))];}

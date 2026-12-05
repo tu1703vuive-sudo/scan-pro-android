@@ -49,9 +49,9 @@ jobs:
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
           unzip -l "$APK" | grep -E 'assets/(ocr-vendor/tesseract-core-lstm.wasm|pdf-vendor/pdf-lib.min.js|index.html)'
-          cp "$APK" Scan-Pro-v1.9.14-Android.apk
+          cp "$APK" Scan-Pro-v1.9.16-Android.apk
       - uses: actions/upload-artifact@v4
         with:
-          name: Scan-Pro-v1.9.14-Android
-          path: Scan-Pro-v1.9.14-Android.apk
+          name: Scan-Pro-v1.9.16-Android
+          path: Scan-Pro-v1.9.16-Android.apk
           if-no-files-found: error

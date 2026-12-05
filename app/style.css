@@ -94,3 +94,12 @@
 .fv-editor.fv-clean-view .fv-edit-tools,.fv-editor.fv-clean-view .fv-versions{display:none}
 @media(max-width:350px){.fv-editor footer{padding-inline:6px}.fv-editor .fv-controls{gap:3px}.fv-editor .fv-controls button{padding-inline:6px}.fv-edit-tabs .ico{display:none}.fv-edit-tabs button{font-size:11px}}
 @media(max-height:500px) and (orientation:landscape){.fv-editor{display:grid;grid-template-columns:minmax(0,1fr) minmax(270px,42%);grid-template-rows:auto minmax(0,1fr)}.fv-editor header{grid-column:1/-1}.fv-editor footer{grid-column:2;max-height:none;overflow:auto;border-top:0;border-left:1px solid var(--fv-line)}.fv-editor .fv-viewport{min-height:0;grid-column:1}.fv-editor.fv-clean-view{display:flex}.fv-editor.fv-clean-view footer{max-height:none;border-left:0}}
+
+/* V1.9.15: explicit discard / keep actions in the mobile filter viewer. */
+.fv-editor header [data-v=cancel]{flex:none;background:transparent;border-color:var(--fv-line);font-weight:600}
+.fv-editor header [data-v=cancel],.fv-editor header [data-v=close],.fv-editor header [data-v=chrome]{padding:4px 8px;min-height:44px;font-size:12px}
+@media(max-width:350px){.fv-editor header{padding-inline:6px;gap:4px}.fv-editor header strong{font-size:12px}}
+
+/* Four compact Levels selectors on mobile. */
+.fv-level-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:350px){.fv-level-tabs{gap:3px}.fv-level-tabs button{font-size:11px;padding-inline:2px}}
