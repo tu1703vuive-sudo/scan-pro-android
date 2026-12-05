@@ -1,3 +1,8 @@
+## V2.0.0 – Camera thủ công & Android Native Connect (thử nghiệm)
+
+- Tắt tự chụp mặc định và chuyển cài đặt cũ một lần.
+- APK bổ sung kết nối ChatGPT bằng runtime native, cần nghiệm thu trên điện thoại. PWA vẫn dùng Local/thủ công/offline.
+
 # Scan Pro V1.9.15 — Filter Cancel
 
 Thêm Hủy trong Bộ lọc → Xem lớn; khôi phục bản nháp lúc mở. Xong giữ thay đổi.

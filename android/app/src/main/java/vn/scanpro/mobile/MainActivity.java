@@ -11,6 +11,8 @@ import android.util.Base64;
 import android.webkit.*;
 import android.widget.Toast;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.webkit.WebViewCompat;
+import androidx.webkit.WebViewFeature;
 import java.io.*;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -20,6 +22,7 @@ public final class MainActivity extends Activity {
     private static final String ROOT="https://"+HOST+"/assets/";
     private static final int PICK=101, SAVE=102, CAMERA=103;
     private WebView web;
+    private NativeChat nativeChat;
     private ValueCallback<Uri[]> picker;
     private PermissionRequest pendingCamera;
     private volatile File pendingFile;
@@ -55,6 +58,11 @@ public final class MainActivity extends Activity {
             @Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){Uri u=r.getUrl();if(trusted(u))return false;if(r.isForMainFrame())external(u);return true;}
         });
         web.addJavascriptInterface(bridge,"ScanProAndroid");
+        if(WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)){
+            nativeChat=new NativeChat(this);
+            WebViewCompat.addWebMessageListener(web,"ScanProChat",java.util.Collections.singleton("https://"+HOST),
+                (view,msg,origin,mainFrame,reply)->{if(mainFrame&&origin!=null&&"https".equals(origin.getScheme())&&HOST.equals(origin.getHost())&&nativeChat!=null)nativeChat.request(msg.getData(),reply);});
+        }
         web.setWebChromeClient(new WebChromeClient(){
             @Override public boolean onShowFileChooser(WebView v,ValueCallback<Uri[]> cb,FileChooserParams p){
                 if(picker!=null)picker.onReceiveValue(null);picker=cb;
@@ -88,5 +96,5 @@ public final class MainActivity extends Activity {
         @JavascriptInterface public void copy(String text){if(text==null||text.length()>1000000)return;runOnUiThread(()->((android.content.ClipboardManager)getSystemService(CLIPBOARD_SERVICE)).setPrimaryClip(ClipData.newPlainText("Scan Pro",text)));}
     }
     @Override public void onBackPressed(){new AlertDialog.Builder(this).setMessage("Thoát Scan Pro? Hãy lưu các chỉnh sửa đang thực hiện.").setNegativeButton("Tiếp tục",null).setPositiveButton("Thoát",(d,w)->finish()).show();}
-    @Override protected void onDestroy(){bridge.clear();if(pendingFile!=null)pendingFile.delete();if(picker!=null)picker.onReceiveValue(null);if(pendingCamera!=null)pendingCamera.deny();web.removeJavascriptInterface("ScanProAndroid");web.destroy();super.onDestroy();}
+    @Override protected void onDestroy(){if(nativeChat!=null)nativeChat.close();bridge.clear();if(pendingFile!=null)pendingFile.delete();if(picker!=null)picker.onReceiveValue(null);if(pendingCamera!=null)pendingCamera.deny();web.removeJavascriptInterface("ScanProAndroid");web.destroy();super.onDestroy();}
 }
