@@ -1,0 +1,14 @@
+{
+  "name": "scan-pro",
+  "version": "1.9.14",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.js",
+    "build": "node build.mjs",
+    "local": "node local/server.mjs",
+    "start": "python -m http.server 8080 --directory app",
+    "vendor:ocr": "node vendor-ocr.mjs",
+    "vendor:pdf": "node vendor-pdf.mjs"
+  }
+}

@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {runInNewContext} from 'node:vm';
+import {normalizeLevels} from '../app/levels.js';
+import {normalizeHD} from '../app/workflow.js';
+const app=await readFile(new URL('../app/app.js',import.meta.url),'utf8');
+const source=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)));
+const page={id:'p1',docId:'d1',quad:[[0,0],[1,0],[1,1],[0,1]],rotation:0,max:3508,filter:'original',ocr:{text:'Đã nhận diện'},zones:[{id:'body'}],ocrUseZones:true,processed:new Blob(['old'])};
+function harness({fail=false}={}){const calls=[];const ctx={normalizeLevels,normalizeHD,D:{get:async(_,id)=>id==='p1'?page:null},renderEdit:async()=>{calls.push('render');return {blob:new Blob(['new']),w:10,h:20}},call:async()=>new Blob(['thumb']),editor:{id:'p1'},cameraEdit:true,task:async(_,f)=>{try{await f()}catch{}},persistEditor:async()=>{calls.push('persist');if(fail)throw Error('disk');return page},zonePage:async(...args)=>calls.push(['zones',...args]),batchDirect:async(...args)=>calls.push(['chat',...args]),editPage:async(...args)=>calls.push(['edit',...args])};runInNewContext(source('function editRecipe','async function persistEditor')+source('async function editorOCR','async function saveDirectPage')+'\nthis.build=buildEditedPage;this.ocr=editorOCR;',ctx);return {ctx,calls};}
+test('saving an unchanged filter preserves the latest OCR and zones without rerender',async()=>{const {ctx,calls}=harness();const result=await ctx.build({...page,ocr:null,levels:normalizeLevels()});assert.equal(result,page);assert.equal(calls.length,0);});
+test('actual image edits invalidate stale OCR and zones',async()=>{const {ctx,calls}=harness();const result=await ctx.build({...page,rotation:1});assert.equal(result.ocr,null);assert.equal(result.zones,null);assert.equal(result.ocrUseZones,false);assert.deepEqual(calls,['render']);});
+test('six zones opens only current page after persistence and retains camera return',async()=>{const {ctx,calls}=harness();await ctx.ocr('zones');assert.equal(calls[0],'persist');assert.equal(calls[1][0],'zones');assert.equal(calls[1][1],'p1');assert.equal(calls[1][3].captured,true);assert.equal(calls[1][3].editorReturn,true);});
+test('ChatGPT defaults to full current page, then reopens filter with capture mode',async()=>{const {ctx,calls}=harness();await ctx.ocr('chat');assert.equal(calls[0],'persist');assert.equal(calls[1][0],'chat');assert.equal(calls[1][1],'p1');assert.equal(calls[1][2].preferFull,true);assert.equal(calls[1][2].returnToEditor,true);assert.equal(calls[2][0],'edit');assert.equal(calls[2][2].captured,true);});
+test('failed persistence prevents OCR navigation',async()=>{const {ctx,calls}=harness({fail:true});await ctx.ocr('chat');assert.deepEqual(calls,['persist']);});
+test('editor buttons, zone return and explicit native ChatGPT launch are wired',()=>{assert.match(app,/B\('OCR theo 6 vùng','edit:ocr-zones'/);assert.match(app,/B\('OCR bằng ChatGPT','edit:ocr-chat'/);assert.match(app,/zone:editor-back:/);assert.match(app,/if\(!returnToEditor\)await docPage\(\)/);assert.match(app,/globalThis.ScanProAndroid.openChatGPT\(\)/);});

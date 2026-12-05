@@ -1,0 +1,12 @@
+export const LANGS={'vie+eng':'Tiếng Việt + English',vie:'Tiếng Việt',eng:'English'};
+export const fold=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').replace(/đ/gi,'d').toLowerCase();
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+export function cleanOCR(o){
+ if(!o||typeof o.text!=='string'||!Object.hasOwn(LANGS,o.lang))return null;
+ const lines=Array.isArray(o.lines)?o.lines.slice(0,10000).flatMap(l=>{if(typeof l?.text!=='string'||!Array.isArray(l.box)||l.box.length!==4||!l.box.every(Number.isFinite))return [];const b=l.box.map(v=>clamp(v,0,1));return b[2]>b[0]&&b[3]>b[1]?[{text:l.text.slice(0,10000),box:b}]:[]}):[];
+ return {text:o.text.slice(0,1000000),raw:typeof o.raw==='string'?o.raw.slice(0,1000000):o.text.slice(0,1000000),lang:o.lang,confidence:clamp(Number(o.confidence)||0,0,100),lines,updated:Number(o.updated)||Date.now(),edited:!!o.edited,...(['fast','best','paddle','chatgpt','hybrid'].includes(o.model)?{model:o.model}:{}),...(['ok','uncertain','empty'].includes(o.aiStatus)?{aiStatus:o.aiStatus}:{}),...(typeof o.aiNote==='string'?{aiNote:o.aiNote.slice(0,2000)}:{}),...(Number.isInteger(o.detected)&&o.detected>=0?{detected:o.detected}:{}),...(Number.isInteger(o.recognized)&&o.recognized>=0?{recognized:o.recognized}:{}),...(Number.isInteger(o.attempts)?{attempts:Math.min(3,Math.max(1,o.attempts))}:{})};
+}
+export function normalizeOCR(data,lang,w,h){const lines=[];for(const block of data.blocks||[])for(const para of block.paragraphs||[])for(const l of para.lines||[]){const b=l.bbox;if(b)lines.push({text:l.text??'',box:[b.x0/w,b.y0/h,b.x1/w,b.y1/h]})}return cleanOCR({text:data.text??'',raw:data.text??'',confidence:data.confidence,lang,lines,updated:Date.now()});}
+export function textLines(ocr){if(!ocr?.text?.trim())return [];if(!ocr.edited&&ocr.lines.length)return ocr.lines.filter(l=>l.text.trim()).map(l=>({...l,text:l.text.trim()}));const lines=ocr.text.split(/\r?\n/).map(t=>t.trim()).filter(Boolean);if(ocr.lines.length===lines.length)return lines.map((text,i)=>({text,box:ocr.lines[i].box}));return lines.map((text,i)=>({text,box:[.04,.04+.92*i/lines.length,.96,.04+.92*(i+.8)/lines.length]}));}
+export function exportText(items){return items.map(({page,number})=>`--- Trang ${number} ---\n${page.ocr?.text??'[Chưa nhận diện]'}`).join('\n\n');}
+export function suggestTitle(pages){return pages.flatMap(p=>(p.ocr?.text??'').split(/\r?\n/)).map(t=>t.trim()).find(t=>t.length>=4)?.slice(0,100)||'';}

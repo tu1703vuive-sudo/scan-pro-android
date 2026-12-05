@@ -1,0 +1,8 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {readFile} from 'node:fs/promises';import {dragZone,zoneFit,zoneFocus,zoneZoom} from '../app/zone-geometry.js';import {validBox} from '../app/zones.js';
+const box=[.1,.2,.6,.7],close=(a,b)=>a.every((v,i)=>Math.abs(v-b[i])<1e-8);
+test('drag at 2x zoom maps same normalized move',()=>{assert.ok(close(dragZone(box,null,30,40,300,400),dragZone(box,null,60,80,600,800)));});
+test('moving zone stays inside page and preserves dimensions',()=>{const n=dragZone(box,null,-999,999,300,400);assert.ok(close(n,[0,.5,.5,1]));assert.ok(validBox(n));});
+test('all four handles preserve valid bounds and minimum size',()=>{for(let i=0;i<4;i++)for(const d of [-999,999])assert.ok(validBox(dragZone(box,i,d,d,300,400)));});
+test('click without drag preserves same geometry',()=>assert.ok(close(dragZone(box,null,0,0,300,400),box)));
+test('fit and focus use actual viewport aspect and clamp zoom',()=>{assert.equal(zoneFit(350,400,1000,2000),174);assert.equal(zoneZoom(10),4);assert.equal(zoneZoom(.1),1);assert.equal(zoneFocus([.1,.1,.12,.12],174,350,400,2),4);assert.equal(zoneFocus([0,0,1,1],174,350,400,2),1);});
+test('mobile UI includes distinct pan and edit modes, accessible zone chips, and both OCR engines',async()=>{const s=await readFile(new URL('../app/zone-ui.js',import.meta.url),'utf8');for(const id of ['zone-prev','zone-next','zone-enable','zone-viewport','zone-focus','zone-panmode','zone-editmode','zone-one','zone-run','zone-ai-one','zone-ai-all','zone-save','zone-apply'])assert.ok(s.includes(`id="${id}"`));assert.match(s,/if\(running\|\|pan\|\|!e.isPrimary\)return/);assert.match(s,/b.onpointercancel=b.onlostpointercapture=ev=>finish\(ev,true\)/);assert.match(s,/previewPixels.then/);});
